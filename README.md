@@ -1,90 +1,79 @@
 # Invoxia
 
-Application full-stack de facturation basée sur l'intelligence artificielle. Prenez un reçu en photo : Gemini le convertit en facture ou en note de frais pré-remplie. Obtenez un récapitulatif clair de vos revenus, rédigez des rappels de paiement personnalisés et ajoutez des notes professionnelles à vos factures, sans ressaisie ni rédaction manuelle. Ces assistants reposent sur un socle de facturation complet : clients, factures, paiements, dépenses et tableau de bord analytique.
+**Application full-stack de facturation basée sur l'intelligence artificielle.** La facturation en pilote automatique.
+
+Prenez un reçu en photo : Gemini le convertit en facture ou en note de frais pré-remplie. Obtenez un récapitulatif clair de vos revenus, rédigez des relances de paiement personnalisées et ajoutez des notes professionnelles à vos factures, sans ressaisie ni rédaction manuelle.
+
+> **Projet en cours de développement.** Le client React est construit sur une API simulée. Le serveur (Express, PostgreSQL) et les assistants Gemini arrivent ensuite.
+
+## Aperçu
+
+![Page d'accueil](docs/screenshots/landing.png)
+
+| Connexion                                | Inscription                                   |
+| ---------------------------------------- | --------------------------------------------- |
+| ![Connexion](docs/screenshots/login.png) | ![Inscription](docs/screenshots/register.png) |
+
+## État d'avancement
+
+| Statut   | Fonctionnalité                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| Terminé  | Page d'accueil avec aperçu produit animé                                                                     |
+| Terminé  | Authentification côté client : inscription, connexion, session, routes protégées, validation des formulaires |
+| Terminé  | API simulée (mock) avec persistance de session                                                               |
+| Terminé  | Composants UI sur mesure, accessibilité (navigation clavier, `prefers-reduced-motion`)                       |
+| En cours | Tableau de bord                                                                                              |
+| Prévu    | CRM clients, factures (lignes, taxes, remises, multidevise), export PDF                                      |
+| Prévu    | Paiements et rapprochement, dépenses, catalogue de services, rapports et export CSV                          |
+| Prévu    | Serveur Express, base PostgreSQL, authentification JWT en cookie HTTP-only                                   |
+| Prévu    | Assistants IA (voir ci-dessous)                                                                              |
+
+## Assistants IA (Gemini), prévus
+
+- **Numérisation de reçus** : Gemini Vision transforme une image ou un PDF en facture ou note de frais pré-remplie.
+- **Synthèse d'activité** : récapitulatif clair du chiffre d'affaires mensuel à partir de vos données.
+- **Rappels de paiement** : e-mails personnalisés selon la facture et le client (ton amical, ferme ou définitif).
+- **Rédacteur de notes** : descriptions de services et conditions de paiement générées en quelques secondes.
 
 ## Stack technique
 
-- **Frontend** : React, Tailwind CSS v4, kit de composants développé sur mesure
-- **Backend** : Node.js, Express
-- **Base de données** : PostgreSQL (Neon)
-- **IA** : Google Gemini (Gemini Vision pour la numérisation de reçus, génération de texte)
-- **Sécurité** : JWT, bcrypt, cookies HTTP-only
+**Client (actuel)**
 
-## Fonctionnalités
+- React 19, Vite, React Router
+- Tailwind CSS v4, Framer Motion, Lucide React
+- Axios
+- Vitest, Testing Library, ESLint
 
-### Assistants IA (Gemini)
+**Serveur (prévu)** : Node.js, Express, PostgreSQL (Neon), JWT + bcrypt
 
-- **Numérisation de reçus** : Gemini Vision transforme une image ou un PDF de reçu en facture ou note de frais pré-remplie, sans ressaisie.
-- **Synthèse d'activité** : présentation claire et concise du chiffre d'affaires mensuel à partir de vos données.
-- **Rappels de paiement** : e-mails de rappel personnalisés selon la facture et le client (ton amical, ferme ou définitif).
-- **Rédacteur de notes** : génération de descriptions de services professionnels et de conditions de paiement.
+**IA (prévu)** : Google Gemini (Vision et génération de texte)
 
-### Sécurité et compte
-
-- **Authentification utilisateur** : JWT + bcrypt, session sécurisée par cookies HTTP-only, routes protégées et connexion automatique.
-
-### Clients et facturation
-
-- **CRM client** : ajout, modification et suppression de clients, avec historique complet des factures et soldes impayés.
-- **Éditeur de factures en direct** : lignes de facture modifiables en temps réel, totaux automatiques, taxes, remises et gestion multidevises.
-- **Numérotation et statuts automatiques** : numéros de facture propres à chaque utilisateur, suivi des statuts brouillon / envoyée / payée / en retard.
-- **Export PDF** : factures PDF propres et prêtes à imprimer.
-- **Catalogue de services** : lignes de facture réutilisables, ajoutables à n'importe quelle facture en un clic.
-
-### Finances
-
-- **Journal des paiements** : enregistrement des paiements avec rapprochement automatique des factures payées.
-- **Suivi des dépenses** : dépenses professionnelles classées par catégorie, avec totaux mensuels.
-
-### Analyse et rapports
-
-- **Tableau de bord analytique** : chiffre d'affaires, encours, indicateur de recouvrement, ancienneté des créances et principaux clients.
-- **Rapports et export CSV** : chiffre d'affaires vs dépenses, ventilation par statut, export CSV en un clic.
-
-## Architecture
-
-```
-React + Tailwind v4  ──HTTPS──▶  Express (auth, API, calculs)  ──▶  PostgreSQL
-                                          │
-                                          └──▶  Google Gemini (Vision + texte)
-```
-
-La clé d'API Gemini reste côté serveur : le client ne communique jamais directement avec le modèle. Les montants, taxes, remises et soldes sont calculés côté serveur de façon déterministe ; l'IA intervient pour comprendre des documents, rédiger et synthétiser.
-
-## Installation
+## Installation en local
 
 ```bash
-git clone <url-du-depot>
-cd invoxia
-
-# Backend
-cd server
+git clone https://github.com/idriss-enone/invoxia.git
+cd invoxia/client
 npm install
 cp .env.example .env
 npm run dev
-
-# Frontend
-cd ../client
-npm install
-npm run dev
 ```
 
-## Variables d'environnement
+L'application est servie sur `http://localhost:5173`.
 
-Fichier `server/.env` :
+## Mode démonstration
 
-```env
-DATABASE_URL=postgresql://...
-JWT_SECRET=une-cle-secrete-longue
-GEMINI_API_KEY=votre-cle-gemini
-CLIENT_URL=http://localhost:5173
+Avec `VITE_USE_MOCK=true` dans `client/.env`, l'application fonctionne sans serveur : les appels réseau sont simulés et la session est conservée dans le `sessionStorage` du navigateur (elle disparaît à la fermeture de l'onglet).
+
+- **E-mail** : `demo@invoxia.cm`
+- **Mot de passe** : `Demo1234!`
+
+## Structure du dépôt
+
 ```
-
-## Contact
-
-- Nom : _à compléter_
-- E-mail : _à compléter_
-- LinkedIn : _à compléter_
+invoxia/
+├── client/    # Application React
+└── server/    # API Express (à venir)
+```
 
 ## Licence
 
