@@ -1,0 +1,10 @@
+export const API_PATHS = {
+    AUTH: {
+        REGISTER: '/auth/register',
+        LOGIN: '/auth/login',
+        LOGOUT: '/auth/logout',
+        ME: '/auth/me',
+        PROFILE: "/auth/profile",
+        CHANGE_PASSWORD: "/auth/change-password",
+    }
+}

@@ -4,16 +4,18 @@ import { useReducedMotion } from "@/hooks/useMediaQuery";
 import {
   InvoiceCard,
   RevenueCard,
-  ReceiptCard,
   PaymentCard,
+  ReceiptCard,
   ReminderCard,
   PaidCard,
   ClientCard,
   StatCard2,
-  ExpenseCard
+  ExpenseCard,
 } from "./WallCards";
 
-function ScrollColumn({ cards, direction, duration, className }) {
+
+
+function ScrollColumn({ cards, duration, direction, className }) {
   const reduce = useReducedMotion();
 
   const doubled = [...cards, ...cards];
@@ -25,7 +27,11 @@ function ScrollColumn({ cards, direction, duration, className }) {
       <motion.div
         className="flex flex-col gap-3.5"
         animate={reduce ? { y: 0 } : { y: [from, to] }}
-        transition={reduce ? { duration: 0 } : { duration, repeat: Infinity, ease: "linear" }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : { duration, repeat: Infinity, ease: "linear" }
+        }
       >
         {doubled.map((c, i) => (
           <div key={i}>{c}</div>
@@ -37,20 +43,21 @@ function ScrollColumn({ cards, direction, duration, className }) {
 
 export default function InvoiceWall() {
   const colA = [
-    <InvoiceCard key="a1" />, 
-    <RevenueCard key="a2" />, 
-    <ReceiptCard key="a3" />
+    <InvoiceCard key="a1" />,
+    <RevenueCard key="a2" />,
+    <PaymentCard key="a3" />,
   ];
-   const colB = [
-    <PaymentCard key="a1" />,
-    <ReminderCard key="a2" />,
-    <PaidCard key="a3" />,
+  const colB = [
+    <ReceiptCard key="b1" />,
+    <ReminderCard key="b2" />,
+    <PaidCard key="b3" />,
   ];
-   const colC = [
+  const colC = [
     <ClientCard key="a1" />,
     <StatCard2 key="a2" />,
     <ExpenseCard key="a3" />,
   ];
+
   return (
     <div
       aria-hidden="true"

@@ -1,10 +1,24 @@
-import { TrendingUp,ScanLine,CheckCircle2,Sparkles,BellRing,Check,Wallet,Receipt} from "lucide-react";
+import {
+  TrendingUp,
+  ScanLine,
+  CheckCircle2,
+  Sparkles,
+  BellRing,
+  Check,
+  Wallet,
+  Receipt,
+} from "lucide-react";
 import { cn } from "@/lib/cn.js";
 
 const TEAL = "#0d9488";
 const TEAL_DARK = "#0f766e";
+const TEAL_SOFT = "#d3f4ec";
 
-
+const PILL_STYLES = {
+  teal: { background: TEAL_SOFT, color: TEAL_DARK },
+  amber: { background: "#fbf1e2", color: "#b45309" },
+  rose: { background: "#fde7ea", color: "#be123c" },
+};
 
 function WallCard({ children, className }) {
   return (
@@ -19,7 +33,7 @@ function WallCard({ children, className }) {
   );
 }
 
-function Label({ children }) {
+export function CardLabel({ children }) {
   return (
     <div className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">
       {children}
@@ -27,52 +41,48 @@ function Label({ children }) {
   );
 }
 
-function CardFoot({ children }) {
+export function CardFooter({ subtitle }) {
   return (
     <div className="mt-3.5 pt-3 border-t border-gray-100 flex items-center gap-2">
       <span
         className="h-4 w-4 rounded-[5px]"
         style={{ background: `linear-gradient(135deg,${TEAL},${TEAL_DARK})` }}
       />
-      <span className="text-[11px] font-medium text-gray-600">{children}</span>
+      <span className="text-[11px] font-medium text-gray-600">
+        {subtitle || "Invoxia"}
+      </span>
     </div>
   );
 }
 
-function Pill({ children, tone = "teal" }) {
-  const s =
-    tone === "teal"
-      ? { background: "#d3f4ec", color: TEAL_DARK }
-      : tone === "rose"
-        ? { background: "#fde7ea", color: "#be123c" }
-        : { background: "#fbf1e2", color: "#b45309" };
+export function CardPill({ children, tone = "teal" }) {
+  const styles = PILL_STYLES[tone] || PILL_STYLES.teal;
+
   return (
     <span
       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
-      style={s}
+      style={styles}
     >
       {children}
     </span>
   );
 }
 
-
-
 export function InvoiceCard() {
   return (
     <WallCard>
       <div className="flex items-start justify-between mb-3">
         <div>
-          <Label>Invoxia</Label>
+          <CardLabel>Facture</CardLabel>
           <div className="text-[15px] font-bold text-gray-900 mt-1 tabular-nums">
             FAC-0042
           </div>
         </div>
-        <Pill>Envoyée</Pill>
+        <CardPill>Envoyée</CardPill>
       </div>
       {[
         ["Sprint design", "450 000 FCFA"],
-        ["Développement · 24h", "320 000 FCFA"],
+        ["Développement · 24h", "530 000 FCFA"],
       ].map(([d, a]) => (
         <div
           key={d}
@@ -93,25 +103,24 @@ export function InvoiceCard() {
           770 000 FCFA
         </span>
       </div>
-      <CardFoot>Groupe Nova Retail</CardFoot>
+      <CardFooter subtitle="Groupe Tech Connect" />
     </WallCard>
   );
 }
-
 
 export function RevenueCard() {
   return (
     <WallCard>
       <div className="flex items-start justify-between mb-3">
         <div>
-          <Label>Chiffre d'affaires</Label>
+          <CardLabel>Chiffre d'affaires</CardLabel>
           <div className="text-[26px] font-bold text-gray-900 mt-1 tabular-nums">
-            18,5 M FCFA
+            18 500 000 FCFA
           </div>
         </div>
-        <Pill>
-          <TrendingUp aria-hidden="true" size={10} strokeWidth={2.5} /> +12 %
-        </Pill>
+        <CardPill>
+          <TrendingUp aria-hidden="true" size={10} strokeWidth={2.5} /> +12%
+        </CardPill>
       </div>
       <div className="flex items-end gap-1.5 h-12">
         {[42, 58, 50, 72, 63, 88].map((h, i) => (
@@ -126,7 +135,7 @@ export function RevenueCard() {
           />
         ))}
       </div>
-      <CardFoot>6 derniers mois</CardFoot>
+      <CardFooter subtitle="6 derniers mois" />
     </WallCard>
   );
 }
@@ -135,10 +144,10 @@ export function ReceiptCard() {
   return (
     <WallCard>
       <div className="flex items-start justify-between mb-2.5">
-        <Label>Scan IA de reçu</Label>
-        <Pill>
+        <CardLabel>Scan IA de reçu</CardLabel>
+        <CardPill>
           <ScanLine aria-hidden="true" size={10} strokeWidth={2.5} /> Analysé
-        </Pill>
+        </CardPill>
       </div>
       <div className="rounded-xl p-3" style={{ background: "#d3f4ec" }}>
         <div
@@ -152,15 +161,15 @@ export function ReceiptCard() {
         </div>
         <div className="flex items-center justify-between text-[12px] text-gray-600 mt-1">
           <span>Creative Cloud ×1</span>
-          <span className="tabular-nums font-bold text-gray-900">35 000 FCFA</span>
+          <span className="tabular-nums font-bold text-gray-900">
+            35 000 FCFA
+          </span>
         </div>
       </div>
-      <CardFoot>Image → facture</CardFoot>
+      <CardFooter subtitle="Image → facture" />
     </WallCard>
   );
 }
-
-
 
 export function PaymentCard() {
   return (
@@ -170,10 +179,14 @@ export function PaymentCard() {
           className="h-9 w-9 rounded-xl flex items-center justify-center"
           style={{ background: "#dcfce7" }}
         >
-          <CheckCircle2 aria-hidden="true" size={17} className="text-emerald-600" />
+          <CheckCircle2
+            aria-hidden="true"
+            size={17}
+            className="text-emerald-600"
+          />
         </div>
         <div>
-          <Label>Paiement reçu</Label>
+          <CardLabel>Paiement reçu</CardLabel>
           <div className="text-[17px] font-bold text-gray-900 tabular-nums">
             1 250 000 FCFA
           </div>
@@ -187,15 +200,14 @@ export function PaymentCard() {
   );
 }
 
-
 export function ReminderCard() {
   return (
     <WallCard>
       <div className="flex items-start justify-between mb-2.5">
-        <Label>Relance IA</Label>
-        <Pill>
+        <CardLabel>Relance IA</CardLabel>
+        <CardPill>
           <Sparkles aria-hidden="true" size={10} strokeWidth={2.5} /> Rédigée
-        </Pill>
+        </CardPill>
       </div>
       <div className="rounded-xl bg-gray-50 border border-gray-100 p-3">
         <div className="flex items-center gap-1.5 mb-1">
@@ -205,25 +217,23 @@ export function ReminderCard() {
           </span>
         </div>
         <p className="text-[11.5px] text-gray-500 leading-snug">
-          « Bonjour Idriss — petit rappel concernant la facture FAC-0021 de
-          350 000 FCFA arrivée à échéance la semaine dernière… »
+          « Bonjour Idriss — petit rappel concernant la facture FAC-0021 de 350
+          000 FCFA arrivée à échéance la semaine dernière… »
         </p>
       </div>
-      <CardFoot>Envoi en un clic</CardFoot>
+      <CardFooter subtitle="Envoi en un clic" />
     </WallCard>
   );
 }
-
-
 
 export function PaidCard() {
   return (
     <WallCard>
       <div className="flex items-start justify-between mb-3">
-        <Label>Encaissé ce mois</Label>
-        <Pill>
+        <CardLabel>Encaissé ce mois</CardLabel>
+        <CardPill>
           <Check aria-hidden="true" size={10} strokeWidth={3} /> En bonne voie
-        </Pill>
+        </CardPill>
       </div>
       <div className="text-[24px] font-bold text-gray-900 tabular-nums">
         4 850 000 FCFA
@@ -237,11 +247,10 @@ export function PaidCard() {
           />
         ))}
       </div>
-      <CardFoot>6 factures payées sur 8</CardFoot>
+      <CardFooter subtitle="6 factures payées sur 8" />
     </WallCard>
   );
 }
-
 
 export function ClientCard() {
   return (
@@ -296,7 +305,7 @@ export function StatCard2() {
           <Wallet aria-hidden="true" size={16} style={{ color: TEAL_DARK }} />
         </div>
         <div>
-          <Label>Impayés en cours</Label>
+          <CardLabel>Impayés en cours</CardLabel>
           <div className="text-[17px] font-bold text-gray-900 tabular-nums">
             3 450 000 FCFA
           </div>
@@ -304,7 +313,7 @@ export function StatCard2() {
       </div>
       <div className="flex items-center justify-between text-[11px] mt-3">
         <span className="text-gray-500">12 factures ouvertes</span>
-        <Pill tone="rose">3 en retard</Pill>
+        <CardPill tone="rose">3 en retard</CardPill>
       </div>
     </WallCard>
   );
@@ -321,7 +330,7 @@ export function ExpenseCard() {
           <Receipt aria-hidden="true" size={16} style={{ color: "#b45309" }} />
         </div>
         <div>
-          <Label>Dépense</Label>
+          <CardLabel>Dépense</CardLabel>
           <div className="text-[14px] font-bold text-gray-900">
             AWS · Hébergement
           </div>
@@ -329,7 +338,9 @@ export function ExpenseCard() {
       </div>
       <div className="flex items-center justify-between text-[12px] mt-3">
         <span className="text-gray-500">Juil. 2026 · carte ****3140</span>
-        <span className="tabular-nums font-bold text-gray-900">85 000 FCFA</span>
+        <span className="tabular-nums font-bold text-gray-900">
+          85 000 FCFA
+        </span>
       </div>
     </WallCard>
   );
