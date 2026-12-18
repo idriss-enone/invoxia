@@ -6,6 +6,7 @@ import ProtectedRoute from "@/routes/ProtectedRoute";
 import LandingPage from "@/pages/LandingPage";
 import RegisterPage from "@/pages/RegisterPage";
 import LoginPage from "@/pages/LoginPage";
+import ItemsPage from "@/pages/ItemsPage";
 import ComingSoon from "@/pages/ComingSoon";
 
 export const router = createBrowserRouter([
@@ -33,7 +34,7 @@ export const router = createBrowserRouter([
           { path: "clients/:id", element: <ComingSoon title="Client Detail" />},
           { path: "expenses", element: <ComingSoon title="Dépenses" /> },
           { path: "payments", element: <ComingSoon title="Paiements" /> },
-          { path: "items", element: <ComingSoon title="Items" /> },
+          { path: "items", element: <ItemsPage /> },
           { path: "reports", element: <ComingSoon title="Rapports" /> },
           { path: "settings", element: <ComingSoon title="Paramètres" /> },
         ],

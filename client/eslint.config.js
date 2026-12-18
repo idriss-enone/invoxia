@@ -22,7 +22,3 @@ export default defineConfig([
     }
   },
 ])
-
-rules: {
-  "no-unused-vars": ["error", { ignoreRestSiblings: true, varsIgnorePattern: "^([A-Z_]|motion$)" }],
-},

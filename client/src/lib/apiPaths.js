@@ -7,6 +7,12 @@ export const API_PATHS = {
         PROFILE: "/auth/profile",
         CHANGE_PASSWORD: "/auth/change-password",
     },
+    ITEMS: {
+        LIST: '/items',
+        CREATE: '/items',
+        UPDATE: (id) => `/items/${id}`,
+        DELETE: (id) => `/items/${id}`
+    }
     
 }
 
