@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AUTH_STATUS } from "@/constants/auth.constants";
 import { AuthContext } from "./AuthContext";
-import { authService } from "@/services/auth.service";
+import { authApi } from "@/api/auth";
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -10,12 +10,16 @@ export default function AuthProvider({ children }) {
 
   // Vérifie si un cookie de session valide existe au démarrage
   useEffect(() => {
+    let active = true;
+
     const checkSession = async () => {
       try {
-        const { user: currentUser } = await authService.getMe();
+        const { user: currentUser } = await authApi.getMe();
+        if (!active) return;
         setUser(currentUser);
         setStatus(AUTH_STATUS.AUTHENTICATED);
       } catch (error) {
+        if (!active) return;
         if (error.status === 401) {
           setUser(null);
           setStatus(AUTH_STATUS.UNAUTHENTICATED);
@@ -26,6 +30,9 @@ export default function AuthProvider({ children }) {
     };
 
     checkSession();
+    return () => {
+      active = false;
+    };
   }, [sessionKey]);
 
   const retry = useCallback(() => {
@@ -34,32 +41,32 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (credentials) => {
-    const { user: loggedUser } = await authService.login(credentials);
+    const { user: loggedUser } = await authApi.login(credentials);
     setUser(loggedUser);
     setStatus(AUTH_STATUS.AUTHENTICATED);
     return loggedUser;
   }, []);
 
   const register = useCallback(async (payload) => {
-    const { user: newUser } = await authService.register(payload);
+    const { user: newUser } = await authApi.register(payload);
     setUser(newUser);
     setStatus(AUTH_STATUS.AUTHENTICATED);
     return newUser;
   }, []);
 
   const updateProfile = useCallback(async (payload) => {
-    const { user: updatedUser } = await authService.updateProfile(payload);
+    const { user: updatedUser } = await authApi.updateProfile(payload);
     setUser(updatedUser);
     return updatedUser;
   }, []);
 
-  const changePassword = useCallback(async (payload) => {
-    return await authService.changePassword(payload);
+  const changePassword = useCallback((payload) => {
+    return authApi.changePassword(payload);
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      await authService.logout();
+      await authApi.logout();
     } finally {
       // Même si la requête échoue, on déconnecte l'utilisateur côté interface
       setUser(null);
@@ -81,7 +88,16 @@ export default function AuthProvider({ children }) {
       logout,
       retry,
     }),
-    [user, status, login, register, updateProfile, changePassword, logout, retry],
+    [
+      user,
+      status,
+      login,
+      register,
+      updateProfile,
+      changePassword,
+      logout,
+      retry,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

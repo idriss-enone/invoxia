@@ -55,7 +55,7 @@ const variants = {
  * - action : un bouton, par exemple « Réessayer » (facultatif)
  * - onClose : si fourni, affiche le bouton de fermeture ; c'est le parent qui masque l'alerte
  */
-export default function AlertBanner({
+export  function AlertBanner({
   type = "info",
   title,
   message,
@@ -128,3 +128,5 @@ export default function AlertBanner({
     </motion.div>
   );
 }
+
+export default AlertBanner

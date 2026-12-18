@@ -1,11 +1,12 @@
 import { Navigate, Outlet, createBrowserRouter } from "react-router-dom";
+import RootLayout from "@/components/layout/RootLayout";
 import PublicOnlyRoute from "@/routes/PublicOnlyRoute";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 
 import LandingPage from "@/pages/LandingPage";
 import RegisterPage from "@/pages/RegisterPage";
 import LoginPage from "@/pages/LoginPage";
-import DashboardPage from "@/pages/DashboardPage";
+import ComingSoon from "@/pages/ComingSoon";
 
 export const router = createBrowserRouter([
   { path: "/", element: <LandingPage /> },
@@ -22,12 +23,19 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-        path: "/dashboard",
-        element: <Outlet />, // à remplacer par <DashboardLayout /> plus tard
+        path: "/",
+        element: <RootLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
-          // { path: "invoices", element: <InvoicesPage /> },
-          // { path: "clients", element: <ClientsPage /> },
+          { path: "dashboard", element: <ComingSoon title="Dahboard" /> },
+          { path: "invoices", element: <ComingSoon title="Facture" />},
+          { path: "invoices/new", element: <ComingSoon title="Edition Facture" /> },
+          { path: "clients", element: <ComingSoon title="Client" /> },
+          { path: "clients/:id", element: <ComingSoon title="Client Detail" />},
+          { path: "expenses", element: <ComingSoon title="Dépenses" /> },
+          { path: "payments", element: <ComingSoon title="Paiements" /> },
+          { path: "items", element: <ComingSoon title="Items" /> },
+          { path: "reports", element: <ComingSoon title="Rapports" /> },
+          { path: "settings", element: <ComingSoon title="Paramètres" /> },
         ],
       },
     ],

@@ -25,12 +25,11 @@
   --radius-pill: 999px;
 }
 
-
 :root,
 [data-theme="light"] {
   --bg: #f5f9f8;
   --surface: #ffffff;
-  --surface-2: #f2f8f6;
+  --surface-2: #d3ebe9;
   --border: rgba(13, 42, 37, 0.07);
   --ink: #0c1a17;
   --ink-muted: #5c7570;
@@ -66,15 +65,11 @@
   --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
-
-
-
 /* remplace les classes .shadow-card et .shadow-hover pour que hover:/focus: fonctionnent 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @utility shadow-card { box-shadow: var(--shadow-card); }
 @utility shadow-hover { box-shadow: var(--shadow-hover); }
 */
-
 
 @layer base {
   * {

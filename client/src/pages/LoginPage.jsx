@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Mail, ArrowRight,Sparkles } from "lucide-react";
+import { Mail, ArrowRight, Sparkles } from "lucide-react";
 import { useLogin } from "@/hooks/useLogin";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import AILogo from "@/components/layout/AILogo";
-import Input from "@/components/ui/Input";
-import PasswordInput from "@/components/ui/PasswordInput";
+import AuthInput from "@/components/auth/AuthInput";
+import PasswordInput from "@/components/auth/PasswordInput";
 import Checkbox from "@/components/ui/Checkbox";
-import Button from "@/components/ui/Button";
+import Button from "@/components/auth/Button";
 import AlertBanner from "@/components/ui/AlertBanner";
+import Spinner from "@/components/ui/Spinner";
 
 export default function LoginPage() {
   const reduce = useReducedMotion();
@@ -20,7 +21,7 @@ export default function LoginPage() {
     isSubmitting,
     handleChange,
     handleSubmit,
-    fillDemoAccount
+    fillDemoAccount,
   } = useLogin();
 
   return (
@@ -49,17 +50,17 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <h1 className="font-display text-[34px] font-semibold tracking-tight text-[var(--ink)] leading-[1.05]">
+        <h1 className="font-display text-[34px] font-semibold tracking-tight text-ink leading-[1.05]">
           Bon retour
         </h1>
-        <p className="text-[var(--ink-muted)] mt-2 text-[15px]">
+        <p className="text-ink-muted mt-2 text-[15px]">
           Connectez-vous pour gérer vos factures et vos clients.
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-9 space-y-4">
           <AlertBanner type="danger" message={submitError} />
 
-          <Input
+          <AuthInput
             id="email"
             label="Adresse e-mail"
             name="email"
@@ -98,7 +99,7 @@ export default function LoginPage() {
             />
             <button
               type="button"
-              className="inline-block py-1 text-xs text-[var(--accent-strong)] font-semibold hover:underline"
+              className="inline-block py-1 text-xs text-accent-strong font-semibold hover:underline cursor-pointer"
             >
               Mot de passe oublié ?
             </button>
@@ -106,13 +107,15 @@ export default function LoginPage() {
 
           <Button
             type="submit"
-            size="lg"
             fullWidth
             loading={isSubmitting}
             className="group"
           >
             {isSubmitting ? (
-              "Connexion en cours…"
+              <>
+                <Spinner size="sm" tone="light" />
+                Connexion en cours…
+              </>
             ) : (
               <>
                 Se connecter
@@ -124,28 +127,33 @@ export default function LoginPage() {
               </>
             )}
           </Button>
+
           {import.meta.env.VITE_USE_MOCK === "true" && (
-              <>
-                <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[var(--border)]" />
-                  <span className="text-[11px] uppercase tracking-wider text-[var(--ink-muted)] font-semibold">
-                    ou
-                  </span>
-                  <div className="h-px flex-1 bg-[var(--border)]" />
-                </div>
-                <Button type="button" variant="dashed" size="lg" fullWidth onClick={fillDemoAccount}>
-                  <Sparkles size={16} aria-hidden="true" />
-                  Utiliser le compte de démonstration
-                </Button>
-              </>
-            )}
+            <>
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-border" />
+                <span className="text-[11px] uppercase tracking-wider text-ink-muted font-semibold">
+                  ou
+                </span>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+              <button
+                type="button"
+                onClick={fillDemoAccount}
+                className="w-full h-11 px-5 rounded-2xl text-sm font-semibold inline-flex items-center justify-center gap-2 border border-dashed border-accent/40 bg-accent-soft/40 text-accent-strong hover:bg-accent-soft transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                Utiliser le compte de démonstration
+              </button>
+            </>
+          )}
         </form>
 
-        <p className="mt-8 text-center text-sm text-[var(--ink-muted)]">
+        <p className="mt-8 text-center text-sm text-ink-muted">
           Pas encore de compte ?{" "}
           <Link
             to="/register"
-            className="font-semibold text-[var(--accent-strong)] hover:underline"
+            className="font-semibold text-accent-strong hover:underline"
           >
             Créer un compte
           </Link>

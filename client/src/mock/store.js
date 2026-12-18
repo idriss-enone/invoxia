@@ -1,12 +1,42 @@
+
 const STORAGE_KEY = "invoxia_mock_store";
 const SESSION_KEY = "invoxia_mock_user_id";
 
-const iso = (d) => d.toISOString();
-const daysAgo = (n) => {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d;
-};
+const CATALOGUE = [
+  ["Sprint Design UI & Identité", "Mission design d'une semaine", 1800000, "projet"],
+  ["Développement Frontend", "Développement React / TypeScript", 55000, "heure"],
+  ["Développement API Backend", "Architecture Node / Postgres", 65000, "heure"],
+  ["Forfait mensuel — Support", "Support continu et maintenance", 850000, "mois"],
+  ["Consultation & Découverte", "Appel stratégique et cadrage", 85000, "heure"],
+  ["Audit de performance", "Analyse complète des performances", 500000, "projet"],
+  ["Étude de recherche UX", "Entretiens utilisateurs + synthèse", 1400000, "projet"],
+  ["Développement application mobile", "Développement React Native", 70000, "heure"],
+  ["Configuration DevOps & CI/CD", "Pipelines et infrastructure", 75000, "heure"],
+  ["Optimisation SEO", "Audit et optimisation SEO technique", 450000, "projet"],
+];
+
+
+
+function getDateDaysAgo(days) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date;
+}
+
+let _id = 1;
+export const generateId = (prefix) => `${prefix}_${Date.now()}_${_id++}`;
+export const formatDateToISO = (date = new Date()) => date.toISOString();
+
+
+
+
+
+
+
+
+
+
+
 
 function build() {
   const demoUser = {
@@ -14,10 +44,20 @@ function build() {
     name: "Jean Dupont",
     email: "demo@invoxia.cm",
     password: "Demo1234!",
-    created_at: iso(daysAgo(120)),
+    created_at: formatDateToISO(getDateDaysAgo(120)),
   };
 
-  return { users: [demoUser] };
+
+  const items = CATALOGUE.map(([name, description, rate, unit]) => ({
+    id: generateId("it"),
+    name,
+    description,
+    rate,
+    unit
+  }));
+
+
+  return { users: [demoUser], items };
 }
 
 function loadStore() {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import useAuth from "@/hooks/useAuth";
+import {useAuth} from "@/hooks/useAuth";
 import { validateEmail, validatePassword } from "@/lib/validators";
 
 const DEMO = { email: "demo@invoxia.cm", password: "Demo1234!" };
@@ -36,6 +36,7 @@ export function useLogin() {
   function fillDemoAccount() {
     setForm((prev) => ({ ...prev, ...DEMO }));
     setErrors({});
+    setSubmitError("");
   }
 
   

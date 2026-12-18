@@ -5,10 +5,11 @@ import { useRegister } from "@/hooks/useRegister";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import AILogo from "@/components/layout/AILogo";
-import Input from "@/components/ui/Input";
-import PasswordInput from "@/components/ui/PasswordInput";
-import Button from "@/components/ui/Button";
+import AuthInput from "@/components/auth/AuthInput";
+import PasswordInput from "@/components/auth/PasswordInput";
+import Button from "@/components/auth/Button";
 import AlertBanner from "@/components/ui/AlertBanner";
+import Spinner from "@/components/ui/Spinner";
 
 export default function RegisterPage() {
   const reduce = useReducedMotion();
@@ -47,17 +48,17 @@ export default function RegisterPage() {
           </Link>
         </div>
 
-        <h1 className="font-display text-[34px] font-semibold tracking-tight text-[var(--ink)] leading-[1.05]">
+        <h1 className="font-display text-[34px] font-semibold tracking-tight text-ink leading-[1.05]">
           Créer un compte
         </h1>
-        <p className="text-[var(--ink-muted)] mt-2 text-[15px]">
+        <p className="text-ink-muted mt-2 text-[15px]">
           Démarrage gratuit. Aucune carte bancaire requise.
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-9 space-y-4">
           <AlertBanner type="danger" message={submitError} />
 
-          <Input
+          <AuthInput
             id="name"
             label="Nom complet"
             name="name"
@@ -72,7 +73,7 @@ export default function RegisterPage() {
             error={errors.name}
           />
 
-          <Input
+          <AuthInput
             id="email"
             label="Adresse e-mail"
             name="email"
@@ -103,16 +104,17 @@ export default function RegisterPage() {
             error={errors.password}
           />
 
-
           <Button
             type="submit"
-            size="lg"
             fullWidth
             loading={isSubmitting}
             className="group"
           >
             {isSubmitting ? (
-              "Création du compte…"
+              <>
+                <Spinner size="sm" tone="light" />
+                Création du compte…
+              </>
             ) : (
               <>
                 Créer mon compte
@@ -126,21 +128,21 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-[var(--ink-muted)]">
+        <p className="mt-8 text-center text-sm text-ink-muted">
           Vous avez déjà un compte ?{" "}
           <Link
             to="/login"
-            className="font-semibold text-[var(--accent-strong)] hover:underline"
+            className="font-semibold text-accent-strong hover:underline"
           >
             Se connecter
           </Link>
         </p>
 
-       <p className="text-[11px] text-[var(--ink-muted)] text-center mt-6 leading-relaxed">
+        <p className="text-[11px] text-ink-muted text-center mt-6 leading-relaxed">
           En créant un compte, vous acceptez nos{" "}
           <Link
             to="/terms"
-            className="underline hover:text-[var(--ink)] transition-colors"
+            className="underline hover:text-ink transition-colors"
           >
             conditions d'utilisation
           </Link>
