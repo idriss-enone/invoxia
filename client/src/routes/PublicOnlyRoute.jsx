@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import {useAuth} from "@/hooks/useAuth";
 import FullPageStatus from "@/components/ui/FullPageStatus";
-import ServerUnreachable from "@/components/ui/ServerUnreachable";
+import ServerUnreachable from "@/components/auth/ServerUnreachable";
 
 const PublicOnlyRoute = () => {
   const { isAuthenticated, isChecking, isUnreachable, retry } = useAuth();
