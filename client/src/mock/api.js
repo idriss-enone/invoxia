@@ -5,6 +5,7 @@ import {
   getActiveMockUser,
   generateId,
   formatDateToISO,
+  roundToTwoDecimals,
 } from "./store";
 
 const delay = (ms = 700) => new Promise((r) => setTimeout(r, ms));
@@ -14,11 +15,58 @@ const toNumber = (value) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const httpError = (status, message, details = undefined) => ({
-  status,
-  message,
-  details,
+const httpError = (status, message, details = undefined) => ({ status, message, details, });
+const serializeClient = ({ created_at, ...client }, stats = {}) => ({
+  ...client,
+  createdAt: created_at,
+  ...stats,
 });
+
+const serializeInvoice = ({
+  client_id,
+  invoice_number,
+  issue_date,
+  due_date,
+  created_at,
+  ...invoice
+}) => ({
+  ...invoice,
+  clientId: client_id,
+  invoiceNumber: invoice_number,
+  issueDate: issue_date,
+  dueDate: due_date,
+  createdAt: created_at,
+});
+
+function findClientById(clientId) {
+  if (!clientId) return null;
+  return store.clients?.find((c) => c.id === clientId) ?? null;
+}
+
+
+
+function computeClientStats(invoices = []) {
+  let count = 0;
+  let totalBilled = 0;
+  let outstanding = 0;
+
+  for (const inv of invoices) {
+    if (inv.status === "draft" || inv.status === "cancelled") continue;
+    const total = toNumber(inv.total);
+    count += 1;
+    totalBilled += total;
+    if (inv.status !== "paid") {
+      outstanding += total;
+    }
+  }
+
+  return {
+    count,
+    totalBilled: roundToTwoDecimals(totalBilled),
+    outstanding: roundToTwoDecimals(outstanding),
+  };
+}
+
 
 export const mock = {
   /* ── Authentification ── */
@@ -96,7 +144,52 @@ export const mock = {
       return { message: "Mot de passe mis à jour avec succès." };
     },
   },
+  /* ── Clients ── */
+  clients: {
+    async list(filters = {}) {
+      await delay();
+      const query = String(filters.search ?? filters.q ?? "")
+        .trim()
+        .toLowerCase();
 
+      const allInvoices = store.invoices ?? [];
+      return store.clients
+        .filter((client) => {
+          if (!query) return true;
+          return (
+            client.name?.toLowerCase().includes(query) ||
+            client.company?.toLowerCase().includes(query) ||
+            client.email?.toLowerCase().includes(query)
+          );
+        })
+        .map((client) => {
+          const clientInvoices = allInvoices.filter(
+            (inv) => inv.client_id === client.id,
+          );
+          const stats = computeClientStats(clientInvoices);
+          return serializeClient(clone(client), stats);
+        })
+
+    },
+    async get(id) {
+      await delay();
+      const client = findClientById(id);
+      if (!client) throw httpError(404, "Client introuvable.");
+
+      const clientInvoices = (store.invoices ?? [])
+        .filter((inv) => inv.client_id === id)
+        .map((inv) => serializeInvoice(clone(inv)))
+        .sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
+
+      return {
+        client: serializeClient(clone(client)),
+        invoices: clientInvoices,
+        stats: computeClientStats(clientInvoices),
+      };
+    },
+
+
+  },
   /* ── Articles & Services ── */
   items: {
     async list() {
@@ -138,5 +231,6 @@ export const mock = {
       persistStore();
       return { ok: true };
     },
+
   },
 };
