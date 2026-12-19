@@ -187,6 +187,27 @@ export const mock = {
         stats: computeClientStats(clientInvoices),
       };
     },
+    async create(payload = {}) {
+      await delay();
+      const name = String(payload.name ?? "").trim();
+      if (!name) throw httpError(400, "Le nom du client est requis.");
+
+      const newClient = {
+        id: generateId("cl"),
+        name,
+        email: String(payload.email ?? "").trim(),
+        company: String(payload.company ?? "").trim(),
+        phone: String(payload.phone ?? "").trim(),
+        address: String(payload.address ?? "").trim(),
+        notes: String(payload.notes ?? "").trim(),
+        created_at: formatDateToISO(),
+      };
+
+      store.clients.push(newClient);
+      const stats = computeClientStats([]);
+      persistStore();
+      return serializeClient(clone(newClient), stats);
+    },
 
 
   },

@@ -1,19 +1,82 @@
 import { useMemo, useState } from "react";
-import { useClients } from "@/hooks/useClients";
+import { useClients, useCreateClient, useUpdateClient } from "@/hooks/useClients";
 import { Plus, Users, Search, X } from "lucide-react";
+import toast from "react-hot-toast";
 import Loader from "@/components/ui/Loader";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { SearchInput } from "@/components/ui/Input";
 import { EmptyState } from "@/components/ui/EmptyState";
+import Modal from "@/components/ui/Modal";
 import { ClientList } from "@/components/clients/ClientList";
+import ClientForm from "@/components/clients/ClientForm";
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  company: "",
+  phone: "",
+  address: "",
+  notes: "",
+};
 
 export default function ClientPage() {
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [formError, setFormError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [search, setSearch] = useState("");
 
   const { data, isLoading, error, refetch, isFetching } = useClients();
+  const createClient = useCreateClient();
+  const updateClient = useUpdateClient();
+
+  const isSaving = createClient.isPending || updateClient.isPending;
+
+  const closeModal = () => {
+    if (isSaving) return;
+    setModalOpen(false);
+  };
+
+  const onCreate = () => {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setFormError("");
+    setSubmitError("");
+    setModalOpen(true);
+  };
+
+  const setField = (field) => (e) => {
+    if (field === "name" && formError) setFormError("");
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    if (!form.name.trim()) {
+      setFormError("Le nom du client est obligatoire.");
+      return;
+    }
+
+    setFormError("");
+    setSubmitError("");
+
+    try {
+      if (editing) {
+        await updateClient.mutateAsync({ id: editing.id, payload: form });
+        toast.success("Client modifié");
+      } else {
+        await createClient.mutateAsync(form);
+        toast.success("Client ajouté");
+      }
+      setModalOpen(false);
+    } catch (err) {
+      setSubmitError(err?.message || "Impossible d'enregistrer le client.");
+    }
+  }
 
   const clients = useMemo(() => {
     const list = data || [];
@@ -37,7 +100,7 @@ export default function ClientPage() {
         description="Tous ceux que vous facturez, avec leurs totaux en un coup d'œil."
         actions={
           !error && (
-            <Button variant="accent" onClick={() => setModalOpen(true)}>
+            <Button variant="accent" onClick={onCreate}>
               <Plus size={16} aria-hidden="true" /> Ajouter un client
             </Button>
           )
@@ -102,7 +165,7 @@ export default function ClientPage() {
                     Réinitialiser la recherche
                   </Button>
                 ) : (
-                  <Button variant="accent" onClick={() => setModalOpen(true)}>
+                  <Button variant="accent" onClick={onCreate}>
                     <Plus size={16} aria-hidden="true" /> Ajouter un client
                   </Button>
                 )
@@ -114,6 +177,22 @@ export default function ClientPage() {
         </>
       )}
 
+      <Modal
+        open={modalOpen}
+        onClose={closeModal}
+        title={editing ? "Modifier le client" : "Ajouter un client"}
+      >
+        <ClientForm
+          form={form}
+          error={formError}
+          submitError={submitError}
+          saving={isSaving}
+          isEditing={Boolean(editing)}
+          setField={setField}
+          onSubmit={handleSubmit}
+          onCancel={closeModal}
+        />
+      </Modal>
     </div>
   );
 }

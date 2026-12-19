@@ -17,7 +17,7 @@ export function ClientList({ clients = [] }) {
           <li key={client.id}>
             <Card
               padding="lg"
-              className="relative h-full flex flex-col justify-between group transition-all hover:border-border-strong focus-within:ring-2 focus-within:ring-accent"
+              className="relative h-full flex flex-col justify-between group transition-all hover:border-accent/40 focus-within:ring-2 focus-within:ring-accent"
             >
               <div className="flex items-start gap-3">
                 <div

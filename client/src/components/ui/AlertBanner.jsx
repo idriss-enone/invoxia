@@ -55,7 +55,7 @@ const variants = {
  * - action : un bouton, par exemple « Réessayer » (facultatif)
  * - onClose : si fourni, affiche le bouton de fermeture ; c'est le parent qui masque l'alerte
  */
-export  function AlertBanner({
+export function AlertBanner({
   type = "info",
   title,
   message,
@@ -82,7 +82,7 @@ export  function AlertBanner({
       className={cn(
         "flex items-start justify-between gap-3 rounded-2xl border p-3 text-sm",
         variant.container,
-        className
+        className,
       )}
     >
       <div className="flex min-w-0 items-start gap-3">
@@ -90,7 +90,7 @@ export  function AlertBanner({
           aria-hidden="true"
           className={cn(
             "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
-            variant.iconBox
+            variant.iconBox,
           )}
         >
           <Icon size={17} strokeWidth={2} />
@@ -119,7 +119,7 @@ export  function AlertBanner({
           className={cn(
             "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl transition",
             "focus-visible:outline-none focus-visible:ring-2",
-            variant.closeBtn
+            variant.closeBtn,
           )}
         >
           <X size={16} aria-hidden="true" />
@@ -129,4 +129,4 @@ export  function AlertBanner({
   );
 }
 
-export default AlertBanner
+export default AlertBanner;
