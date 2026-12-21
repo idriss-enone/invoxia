@@ -1,4 +1,4 @@
-import { Navigate, Outlet, createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter } from "react-router-dom";
 import RootLayout from "@/components/layout/RootLayout";
 import PublicOnlyRoute from "@/routes/PublicOnlyRoute";
 import ProtectedRoute from "@/routes/ProtectedRoute";
@@ -7,6 +7,7 @@ import LandingPage from "@/pages/LandingPage";
 import RegisterPage from "@/pages/RegisterPage";
 import LoginPage from "@/pages/LoginPage";
 import ClientPage from "@/pages/ClientPage";
+import ClientDetailPage from "@/pages/ClientDetailPage";
 import ItemsPage from "@/pages/ItemsPage";
 import ComingSoon from "@/pages/ComingSoon";
 
@@ -25,14 +26,17 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-        path: "/",
         element: <RootLayout />,
         children: [
-          { path: "dashboard", element: <ComingSoon title="Dahboard" /> },
-          { path: "invoices", element: <ComingSoon title="Facture" />},
-          { path: "invoices/new", element: <ComingSoon title="Edition Facture" /> },
+          { index: true, element: <Navigate to="/clients" replace /> },
+          { path: "dashboard", element: <ComingSoon title="Dashboard" /> },
+          { path: "invoices", element: <ComingSoon title="Factures" /> },
+          {
+            path: "invoices/new",
+            element: <ComingSoon title="Édition Facture" />,
+          },
           { path: "clients", element: <ClientPage /> },
-          { path: "clients/:id", element: <ComingSoon title="Client Detail" />},
+          { path: "clients/:id", element: <ClientDetailPage /> },
           { path: "expenses", element: <ComingSoon title="Dépenses" /> },
           { path: "payments", element: <ComingSoon title="Paiements" /> },
           { path: "items", element: <ItemsPage /> },
@@ -43,5 +47,5 @@ export const router = createBrowserRouter([
     ],
   },
 
-  { path: "*", element: <Navigate to="/" replace /> },
+  { path: "*", element: <Navigate to="/clients" replace /> },
 ]);

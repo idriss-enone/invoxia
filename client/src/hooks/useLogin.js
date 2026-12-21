@@ -22,7 +22,7 @@ export function useLogin() {
   const location = useLocation();
   // Redirige vers la page demandée initialement ou vers le dashboard
   const from = location.state?.from;
-  const redirectTo = from ? from.pathname + from.search : "/dashboard";
+  const redirectTo = from ? from.pathname + from.search : "/clients";
 
   const [form, setForm] = useState({
     email: "",

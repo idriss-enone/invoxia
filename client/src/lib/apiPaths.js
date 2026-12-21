@@ -12,7 +12,14 @@ export const API_PATHS = {
         CREATE: '/items',
         UPDATE: (id) => `/items/${id}`,
         DELETE: (id) => `/items/${id}`
-    }
+    },
+    CLIENTS: {
+        LIST: '/clients',
+        CREATE: '/clients',
+        GET: (id) => `/clients/${id}`,
+        UPDATE: (id) => `/clients/${id}`,
+        DELETE: (id) => `/clients/${id}`
+    },
     
 }
 

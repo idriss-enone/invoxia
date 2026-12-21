@@ -169,6 +169,7 @@ export const mock = {
           const stats = computeClientStats(clientInvoices);
           return serializeClient(clone(client), stats);
         })
+        .sort((a, b) => a.name.localeCompare(b.name))
 
     },
     async get(id) {
@@ -207,6 +208,42 @@ export const mock = {
       const stats = computeClientStats([]);
       persistStore();
       return serializeClient(clone(newClient), stats);
+    },
+    async update(id, payload = {}) {
+      await delay();
+      const client = findClientById(id);
+      if (!client) throw httpError(404, "Client introuvable.");
+
+      if (payload.name !== undefined && !String(payload.name).trim()) {
+        throw httpError(400, "Le nom du client est requis.");
+      }
+
+      const fields = ["name", "email", "company", "phone", "address", "notes"];
+      for (const field of fields) {
+        if (payload[field] !== undefined) {
+          client[field] = String(payload[field] ?? "").trim();
+        }
+      }
+
+      persistStore();
+      return serializeClient(clone(client));
+    },
+    async remove(id) {
+      await delay();
+      const exists = findClientById(id);
+      if (!exists) throw httpError(404, "Client introuvable.");
+
+      store.clients = store.clients.filter((c) => c.id !== id);
+
+      // Dissocie les factures éventuelles sans les supprimer
+      if (Array.isArray(store.invoices)) {
+        store.invoices.forEach((inv) => {
+          if (inv.client_id === id) inv.client_id = null;
+        });
+      }
+
+      persistStore();
+      return { ok: true };
     },
 
 

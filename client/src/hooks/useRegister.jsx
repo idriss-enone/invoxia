@@ -62,7 +62,7 @@ export function useRegister() {
         password: form.password,
       });
 
-      navigate("/dashboard", { replace: true });
+      navigate("/clients", { replace: true });
     } catch (err) {
       setSubmitError(
         err?.message || "Impossible de créer le compte. Veuillez réessayer."
