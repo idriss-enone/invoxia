@@ -3,6 +3,7 @@ import {
   publicUser,
   persistStore,
   getActiveMockUser,
+  getEffectiveInvoiceStatus,
   generateId,
   formatDateToISO,
   roundToTwoDecimals,
@@ -38,9 +39,27 @@ const serializeInvoice = ({
   createdAt: created_at,
 });
 
+function serializeInvoiceList(invoice) {
+  const client = findClientById(invoice.client_id);
+  const { items, ...invoiceWithoutItems } = clone(invoice);
+
+  return {
+    ...serializeInvoice(invoiceWithoutItems),
+    clientName: client?.name ?? null,
+    clientCompany: client?.company ?? "",
+    effectiveStatus: getEffectiveInvoiceStatus(invoice),
+  };
+}
+
+
 function findClientById(clientId) {
   if (!clientId) return null;
   return store.clients?.find((c) => c.id === clientId) ?? null;
+}
+
+function findInvoiceById(invoiceId) {
+  if (!invoiceId) return null;
+  return store.invoices?.find((invoice) => invoice.id === invoiceId) || null;
 }
 
 
@@ -65,6 +84,48 @@ function computeClientStats(invoices = []) {
     totalBilled: roundToTwoDecimals(totalBilled),
     outstanding: roundToTwoDecimals(outstanding),
   };
+}
+
+
+// Filtre par onglet de statut ("all", "overdue", "sent", "paid", "draft", etc.)
+function matchesStatus(invoice, status) {
+  if (!status || status === "all") return true;
+
+  const effectiveStatus = getEffectiveInvoiceStatus(invoice);
+  if (status === "overdue") return effectiveStatus === "overdue";
+  if (status === "sent") {
+    return invoice.status === "sent" && effectiveStatus !== "overdue";
+  }
+  return invoice.status === status;
+}
+
+// Filtre par recherche textuelle (numéro de facture ou nom du client)
+function matchesSearch(invoice, query) {
+  if (!query) return true;
+
+  const normalizedQuery = String(query).trim().toLowerCase();
+  if (!normalizedQuery) return true;
+
+  const client = findClientById(invoice.client_id);
+  const matchesNumber = invoice.invoice_number
+    ?.toLowerCase()
+    .includes(normalizedQuery);
+  const matchesClient = client?.name?.toLowerCase().includes(normalizedQuery);
+
+  return Boolean(matchesNumber || matchesClient);
+}
+
+// Compare deux factures selon le champ et l'ordre demandés
+function compareInvoices(a, b, sort = "issue_date", order = "desc") {
+  const direction = order === "asc" ? 1 : -1;
+
+  if (sort === "total") {
+    return (Number(a.total) - Number(b.total)) * direction;
+  }
+
+  const dateA = new Date(a[sort] || 0).getTime();
+  const dateB = new Date(b[sort] || 0).getTime();
+  return (dateA - dateB) * direction;
 }
 
 
@@ -182,6 +243,7 @@ export const mock = {
         .map((inv) => serializeInvoice(clone(inv)))
         .sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
 
+      console.log(clientInvoices)
       return {
         client: serializeClient(clone(client)),
         invoices: clientInvoices,
@@ -248,6 +310,28 @@ export const mock = {
 
 
   },
+  /* ── Invoices ── */
+  invoices: {
+    async list(params = {}) {
+      await delay();
+      const {
+        status,
+        client_id,
+        search,
+        sort = "issue_date",
+        order = "desc",
+      } = params;
+
+      return (store.invoices ?? [])
+        .filter((inv) => !client_id || inv.client_id === client_id)
+        .filter((inv) => matchesStatus(inv, status))
+        .filter((inv) => matchesSearch(inv, search))
+        .sort((a, b) => compareInvoices(a, b, sort, order))
+        .map(serializeInvoiceList);
+
+
+    },
+  },
   /* ── Articles & Services ── */
   items: {
     async list() {
@@ -291,4 +375,5 @@ export const mock = {
     },
 
   },
+  
 };

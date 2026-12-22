@@ -29,17 +29,7 @@ import { MiniStat } from "@/components/clients/MiniStat";
 import PaymentStatusChartCard from "@/components/clients/charts/PaymentStatusChartCard";
 import BillingChartCard from "@/components/clients/charts/BillingChartCard";
 
-function isOverdue(invoice) {
-  return (
-    invoice.status === "sent" &&
-    invoice.dueDate &&
-    new Date(invoice.dueDate) < new Date()
-  );
-}
 
-function isPaid(invoice) {
-  return invoice.status === "paid";
-}
 
 const EMPTY_INVOICES = [];
 const EMPTY_STATS = { count: 0, totalBilled: 0, outstanding: 0 };

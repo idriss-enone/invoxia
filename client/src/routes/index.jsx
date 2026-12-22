@@ -8,6 +8,7 @@ import RegisterPage from "@/pages/RegisterPage";
 import LoginPage from "@/pages/LoginPage";
 import ClientPage from "@/pages/ClientPage";
 import ClientDetailPage from "@/pages/ClientDetailPage";
+import InvoicesPage from "@/pages/InvoicesPage";
 import ItemsPage from "@/pages/ItemsPage";
 import ComingSoon from "@/pages/ComingSoon";
 
@@ -30,7 +31,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/clients" replace /> },
           { path: "dashboard", element: <ComingSoon title="Dashboard" /> },
-          { path: "invoices", element: <ComingSoon title="Factures" /> },
+          { path: "invoices", element: <InvoicesPage /> },
           {
             path: "invoices/new",
             element: <ComingSoon title="Édition Facture" />,
@@ -38,7 +39,7 @@ export const router = createBrowserRouter([
           { path: "clients", element: <ClientPage /> },
           { path: "clients/:id", element: <ClientDetailPage /> },
           { path: "expenses", element: <ComingSoon title="Dépenses" /> },
-          { path: "payments", element: <ComingSoon title="Paiements" /> },
+          { path: "payments", element: <ComingSoon title="Paiement"/> },
           { path: "items", element: <ItemsPage /> },
           { path: "reports", element: <ComingSoon title="Rapports" /> },
           { path: "settings", element: <ComingSoon title="Paramètres" /> },

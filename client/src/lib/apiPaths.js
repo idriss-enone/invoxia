@@ -20,6 +20,20 @@ export const API_PATHS = {
         UPDATE: (id) => `/clients/${id}`,
         DELETE: (id) => `/clients/${id}`
     },
+    INVOICES: {
+        LIST: "/invoices",
+        GET: (id) => `/invoices/${id}`,
+        CREATE: "/invoices",
+        UPDATE: (id) => `/invoices/${id}`,
+        DELETE: (id) => `/invoices/${id}`,
+        STATUS: (id) => `/invoices/${id}/status`,
+        DUPLICATE: (id) => `/invoices/${id}/duplicate`,
+    },
+    PAYMENTS: {
+        LIST: '/payments',
+        CREATE: '/payments',
+        DELETE: (id) => `/payments/${id}`
+    },
     
 }
 

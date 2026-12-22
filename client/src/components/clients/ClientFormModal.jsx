@@ -30,7 +30,7 @@ export default function ClientFormModal({ open, onClose, client }) {
       title={isEditing ? "Modifier le client" : "Ajouter un client"}
     >
       {open && (
-        <ClientFormContent
+        <ClientForm
           key={client?.id ?? "new"}
           onClose={onClose}
           client={client}
@@ -41,7 +41,7 @@ export default function ClientFormModal({ open, onClose, client }) {
   );
 }
 
-function ClientFormContent({ onClose, client, onSavingChange }) {
+function ClientForm({ onClose, client, onSavingChange }) {
   const isEditing = Boolean(client);
 
   const [form, setForm] = useState(() => getInitialForm(client));
